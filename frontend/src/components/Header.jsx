@@ -1,8 +1,18 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
+import { useAuth } from '../hooks/useAuth'
+import { useNavigate } from 'react-router-dom'
 
 export default function Header() {
   const [menuAberto, setMenuAberto] = useState(false)
+  const { usuario, sair } = useAuth()
+  const navigate = useNavigate()
+
+  async function handleSair() {
+    await sair()
+    setMenuAberto(false)
+    navigate('/')
+  }
 
   return (
     <header className="relative flex items-center justify-between border-b border-slate-800 bg-slate-950 px-6 py-4">
@@ -29,8 +39,19 @@ export default function Header() {
       >
         <ul className="flex flex-col gap-3 text-sm text-slate-300 md:flex-row md:items-center md:gap-4">
           <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/eventos">Eventos</Link></li>
-          <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/eventos/cadastro">Cadastrar evento</Link></li>
-          <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/participantes/cadastro">Cadastrar participante</Link></li>
+          {usuario ? (
+            <>
+              <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/eventos/cadastro">Criar evento</Link></li>
+              <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/minhas-inscricoes">Minhas inscrições</Link></li>
+              <li className="text-emerald-400">{usuario.nome}</li>
+              <li><button type="button" onClick={handleSair} className="hover:text-white">Sair</button></li>
+            </>
+          ) : (
+            <>
+              <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/login">Entrar</Link></li>
+              <li><Link onClick={() => setMenuAberto(false)} className="hover:text-white" to="/cadastro">Criar conta</Link></li>
+            </>
+          )}
         </ul>
       </nav>
     </header>

@@ -1,63 +1,52 @@
 package com.example.sistema.controller;
 
-import com.example.sistema.model.Evento;
+import com.example.sistema.dto.ApiDtos.EventoRequest;
+import com.example.sistema.dto.ApiDtos.EventoResponse;
 import com.example.sistema.service.EventoService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/eventos")
 public class EventoController {
-
     private final EventoService eventoService;
 
-    public EventoController(EventoService eventoService) {
-        this.eventoService = eventoService;
-    }
+    public EventoController(EventoService eventoService) { this.eventoService = eventoService; }
 
     @GetMapping
-    public ResponseEntity<List<Evento>> listarEventos() {
-        return ResponseEntity.ok(eventoService.listarEventos());
-    }
+    public List<EventoResponse> listarEventos() { return eventoService.listarEventos(); }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Evento> buscarEvento(@PathVariable Long id) {
-        Evento evento = eventoService.buscarEvento(id);
+    public ResponseEntity<EventoResponse> buscarEvento(@PathVariable Long id) {
+        EventoResponse evento = eventoService.buscarEvento(id);
         return evento == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(evento);
     }
 
     @PostMapping
-    public ResponseEntity<Evento> criarEvento(@RequestBody Evento evento) {
-        evento.setId(null);
-        return ResponseEntity.status(201).body(eventoService.salvarEvento(evento));
+    public ResponseEntity<EventoResponse> criarEvento(@Valid @RequestBody EventoRequest dados,
+                                                       @AuthenticationPrincipal Jwt token) {
+        return ResponseEntity.status(201).body(eventoService.criarEvento(dados, token.getSubject()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Evento> atualizarEvento(@PathVariable Long id, @RequestBody Evento evento) {
-        if (eventoService.buscarEvento(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        evento.setId(id);
-        return ResponseEntity.ok(eventoService.salvarEvento(evento));
+    public ResponseEntity<EventoResponse> atualizarEvento(@PathVariable Long id,
+                                                           @Valid @RequestBody EventoRequest dados,
+                                                           @AuthenticationPrincipal Jwt token) {
+        return ResponseEntity.ok(eventoService.atualizarEvento(id, dados, token.getSubject(), eSuperUsuario(token)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluirEvento(@PathVariable Long id) {
-        if (eventoService.buscarEvento(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        eventoService.excluirEvento(id);
+    public ResponseEntity<Void> excluirEvento(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
+        eventoService.excluirEvento(id, token.getSubject(), eSuperUsuario(token));
         return ResponseEntity.noContent().build();
+    }
+
+    private boolean eSuperUsuario(Jwt token) {
+        return Boolean.TRUE.equals(token.getClaim("superUsuario"));
     }
 }

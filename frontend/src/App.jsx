@@ -5,6 +5,10 @@ import RegistrarEvento from './pages/RegistrarEvento.jsx'
 import RegistrarParticipante from './pages/RegistrarParticipante.jsx'
 import Eventos from './pages/Eventos.jsx'
 import DetalhesEventos from './components/DetalhesEvento.jsx';
+import Login from './pages/Login.jsx'
+import Cadastro from './pages/Cadastro.jsx'
+import RotaProtegida from './components/RotaProtegida.jsx'
+import MinhasInscricoes from './pages/MinhasInscricoes.jsx'
 
 
 function Home() {
@@ -24,8 +28,8 @@ function Home() {
         <Link className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 hover:border-emerald-500" to="/eventos/cadastro">
           Crie seu evento
         </Link>
-        <Link className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 hover:border-emerald-500" to="/participantes/cadastro">
-          Cadastre-se aqui
+        <Link className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 hover:border-emerald-500" to="/cadastro">
+          Crie sua conta
         </Link>
       </nav>
     </section>
@@ -38,8 +42,12 @@ function App() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/eventos/cadastro" element={<RegistrarEvento />} />
-          <Route path="/participantes/cadastro" element={<RegistrarParticipante />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/eventos/cadastro" element={<RotaProtegida><RegistrarEvento /></RotaProtegida>} />
+          <Route path="/eventos/:id/editar" element={<RotaProtegida><RegistrarEvento /></RotaProtegida>} />
+          <Route path="/participantes/cadastro" element={<RotaProtegida><RegistrarParticipante /></RotaProtegida>} />
+          <Route path="/minhas-inscricoes" element={<RotaProtegida><MinhasInscricoes /></RotaProtegida>} />
           <Route path="/eventos" element={<Eventos />} />
           <Route path="/eventos/:id" element={<DetalhesEventos />}/>
         </Routes>
